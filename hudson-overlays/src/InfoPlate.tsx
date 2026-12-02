@@ -13,6 +13,10 @@ import type { InfoPlate as PlateData } from "./plates";
 const HUD = "#7EE0FF";
 const HUD_DIM = "rgba(126, 224, 255, 0.55)";
 
+/** Equal left/right inset from 1080 frame → plate always geometrically centered */
+const SIDE_INSET = 90;
+const PLATE_WIDTH = 1080 - SIDE_INSET * 2; // 900
+
 const Corner: React.FC<{
   top?: boolean;
   left?: boolean;
@@ -22,8 +26,8 @@ const Corner: React.FC<{
   <div
     style={{
       position: "absolute",
-      width: 34,
-      height: 34,
+      width: 36,
+      height: 36,
       top: top ? 0 : undefined,
       bottom: bottom ? 0 : undefined,
       left: left ? 0 : undefined,
@@ -73,20 +77,18 @@ export const InfoPlateLayer: React.FC<{ plates: PlateData[] }> = ({
         style={{
           position: "absolute",
           top: 360,
-          left: "50%",
+          left: SIDE_INSET,
+          width: PLATE_WIDTH,
           opacity,
-          transform: `translateX(-50%) translateY(${y}px)`,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
+          transform: `translateY(${y}px)`,
         }}
       >
         <div
           style={{
             position: "relative",
-            padding: "28px 56px 24px",
-            minWidth: 560,
-            maxWidth: 980,
+            width: "100%",
+            boxSizing: "border-box",
+            padding: "28px 48px 24px",
             backgroundColor: "transparent",
           }}
         >
@@ -100,7 +102,9 @@ export const InfoPlateLayer: React.FC<{ plates: PlateData[] }> = ({
               fontFamily: golos.fontFamily,
               fontWeight: 600,
               fontSize: 20,
-              letterSpacing: "0.28em",
+              letterSpacing: "0.22em",
+              // compensate CSS letter-spacing optical shift
+              paddingRight: "0.22em",
               color: HUD_DIM,
               textAlign: "center",
               marginBottom: 12,
@@ -114,7 +118,8 @@ export const InfoPlateLayer: React.FC<{ plates: PlateData[] }> = ({
               fontFamily: geologica.fontFamily,
               fontWeight: 700,
               fontSize: 72,
-              letterSpacing: "0.04em",
+              letterSpacing: "0.03em",
+              paddingRight: "0.03em",
               color: HUD,
               lineHeight: 1.02,
               textAlign: "center",
@@ -131,7 +136,8 @@ export const InfoPlateLayer: React.FC<{ plates: PlateData[] }> = ({
                 fontFamily: golos.fontFamily,
                 fontWeight: 600,
                 fontSize: 30,
-                letterSpacing: "0.1em",
+                letterSpacing: "0.08em",
+                paddingRight: "0.08em",
                 color: "rgba(230, 245, 255, 0.94)",
                 textAlign: "center",
                 lineHeight: 1.2,
