@@ -9,8 +9,32 @@ import {
 import { geologica, golos } from "./fonts";
 import type { InfoPlate as PlateData } from "./plates";
 
-const ACCENT = "#D61F26";
-const PANEL = "rgba(12, 18, 28, 0.78)";
+/** Avionics HUD cyan */
+const HUD = "#7EE0FF";
+const HUD_DIM = "rgba(126, 224, 255, 0.55)";
+
+const Corner: React.FC<{
+  top?: boolean;
+  left?: boolean;
+  right?: boolean;
+  bottom?: boolean;
+}> = ({ top, left, right, bottom }) => (
+  <div
+    style={{
+      position: "absolute",
+      width: 18,
+      height: 18,
+      top: top ? 0 : undefined,
+      bottom: bottom ? 0 : undefined,
+      left: left ? 0 : undefined,
+      right: right ? 0 : undefined,
+      borderTop: top ? `2px solid ${HUD}` : undefined,
+      borderBottom: bottom ? `2px solid ${HUD}` : undefined,
+      borderLeft: left ? `2px solid ${HUD}` : undefined,
+      borderRight: right ? `2px solid ${HUD}` : undefined,
+    }}
+  />
+);
 
 export const InfoPlateLayer: React.FC<{ plates: PlateData[] }> = ({
   plates,
@@ -32,23 +56,23 @@ export const InfoPlateLayer: React.FC<{ plates: PlateData[] }> = ({
   const enter = spring({
     frame: localFrame,
     fps,
-    config: { damping: 18, stiffness: 140, mass: 0.7 },
+    config: { damping: 20, stiffness: 160, mass: 0.55 },
   });
   const exit = interpolate(
     localFrame,
-    [durationFrames - 8, durationFrames],
+    [durationFrames - 7, durationFrames],
     [1, 0],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
   const opacity = Math.min(enter, exit);
-  const y = interpolate(enter, [0, 1], [-18, 0]);
+  const y = interpolate(enter, [0, 1], [-12, 0]);
 
   return (
     <AbsoluteFill
       style={{
         pointerEvents: "none",
-        // Below IG top chrome, in sky above fuselage (never on the plane)
-        paddingTop: 168,
+        // Lower into the sky above the fuselage — never on the plane
+        paddingTop: 360,
         paddingLeft: 56,
         paddingRight: 150,
         alignItems: "center",
@@ -61,61 +85,75 @@ export const InfoPlateLayer: React.FC<{ plates: PlateData[] }> = ({
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          maxWidth: 780,
         }}
       >
         <div
           style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 8,
-            backgroundColor: PANEL,
-            borderRadius: 14,
-            padding: "16px 28px 18px",
-            border: "1px solid rgba(255,255,255,0.12)",
-            boxShadow: "0 10px 28px rgba(0,0,0,0.35)",
-            backdropFilter: "blur(6px)",
+            position: "relative",
+            padding: "12px 22px 10px",
+            minWidth: 260,
+            backgroundColor: "transparent",
           }}
         >
+          <Corner top left />
+          <Corner top right />
+          <Corner bottom left />
+          <Corner bottom right />
+
           <div
             style={{
-              width: 42,
-              height: 3,
-              borderRadius: 2,
-              backgroundColor: ACCENT,
-              marginBottom: 2,
+              fontFamily: golos.fontFamily,
+              fontWeight: 600,
+              fontSize: 13,
+              letterSpacing: "0.28em",
+              color: HUD_DIM,
+              textAlign: "center",
+              marginBottom: 6,
             }}
-          />
+          >
+            БОРТ · ДАННЫЕ
+          </div>
+
           <div
             style={{
               fontFamily: geologica.fontFamily,
               fontWeight: 700,
-              fontSize: 46,
-              letterSpacing: "0.04em",
-              color: "#FFFFFF",
+              fontSize: 40,
+              letterSpacing: "0.06em",
+              color: HUD,
               lineHeight: 1.05,
               textAlign: "center",
-              textShadow: "0 2px 10px rgba(0,0,0,0.45)",
+              textShadow: `0 0 14px rgba(126,224,255,0.35), 0 2px 8px rgba(0,0,0,0.55)`,
             }}
           >
             {active.title}
           </div>
+
           {active.subtitle ? (
             <div
               style={{
+                marginTop: 8,
                 fontFamily: golos.fontFamily,
                 fontWeight: 600,
-                fontSize: 24,
-                letterSpacing: "0.08em",
-                color: "rgba(255,255,255,0.86)",
+                fontSize: 18,
+                letterSpacing: "0.14em",
+                color: "rgba(230, 245, 255, 0.9)",
                 textAlign: "center",
                 lineHeight: 1.2,
+                textShadow: "0 1px 6px rgba(0,0,0,0.65)",
               }}
             >
               {active.subtitle}
             </div>
           ) : null}
+
+          <div
+            style={{
+              marginTop: 10,
+              height: 1,
+              background: `linear-gradient(90deg, transparent, ${HUD_DIM}, transparent)`,
+            }}
+          />
         </div>
       </div>
     </AbsoluteFill>

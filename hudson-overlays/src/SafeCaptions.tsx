@@ -1,7 +1,12 @@
 import type { Caption } from "@remotion/captions";
 import { createTikTokStyleCaptions } from "@remotion/captions";
 import React, { useMemo } from "react";
-import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import {
+  AbsoluteFill,
+  interpolate,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
 import { golos } from "./fonts";
 
 type Props = {
@@ -9,9 +14,8 @@ type Props = {
 };
 
 /**
- * Instagram Reels safe captions for 1080×1920:
- * - clear of bottom home/caption chrome (~280–320px)
- * - clear of right action buttons (~140px)
+ * Phrase-chunk captions, no backdrop.
+ * Instagram safe: clear of right buttons + bottom chrome.
  */
 export const SafeCaptions: React.FC<Props> = ({ captions }) => {
   const frame = useCurrentFrame();
@@ -21,26 +25,44 @@ export const SafeCaptions: React.FC<Props> = ({ captions }) => {
     () =>
       createTikTokStyleCaptions({
         captions,
-        combineTokensWithinMilliseconds: 2600,
+        // Short phrase chunks, not long blocks
+        combineTokensWithinMilliseconds: 1100,
       }).pages,
     [captions],
   );
 
   const currentTimeMs = (frame / fps) * 1000;
-  const page = pages.find(
+  const pageIndex = pages.findIndex(
     (candidate) =>
       currentTimeMs >= candidate.startMs &&
       currentTimeMs < candidate.startMs + candidate.durationMs,
   );
+  const page = pageIndex >= 0 ? pages[pageIndex] : null;
+
+  let opacity = 0;
+  if (page) {
+    const local = currentTimeMs - page.startMs;
+    const fadeIn = interpolate(local, [0, 120], [0, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    });
+    const fadeOut = interpolate(
+      local,
+      [page.durationMs - 140, page.durationMs],
+      [1, 0],
+      { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+    );
+    opacity = Math.min(fadeIn, fadeOut);
+  }
 
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <div
         style={{
           position: "absolute",
-          left: 52,
-          right: 156,
-          bottom: 332,
+          left: 56,
+          right: 160,
+          bottom: 340,
           display: "flex",
           justifyContent: "center",
         }}
@@ -48,20 +70,18 @@ export const SafeCaptions: React.FC<Props> = ({ captions }) => {
         {page ? (
           <div
             style={{
-              backgroundColor: "rgba(10, 14, 22, 0.78)",
-              borderRadius: 12,
+              opacity,
               color: "#FFFFFF",
               fontFamily: golos.fontFamily,
-              fontSize: 36,
-              fontWeight: 600,
-              lineHeight: 1.3,
+              fontSize: 40,
+              fontWeight: 700,
+              lineHeight: 1.25,
               maxWidth: "100%",
-              padding: "11px 16px",
               textAlign: "center",
               textWrap: "balance",
               whiteSpace: "pre-wrap",
-              border: "1px solid rgba(255,255,255,0.10)",
-              textShadow: "0 1px 6px rgba(0,0,0,0.55)",
+              textShadow:
+                "0 0 10px rgba(0,0,0,0.85), 0 2px 4px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,1)",
             }}
           >
             {page.text.trim()}
